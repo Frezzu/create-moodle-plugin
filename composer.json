@@ -1,0 +1,62 @@
+{
+  "name": "frezzu/create-moodle-plugin",
+  "version": "0.0.1",
+  "description": "Moodle Plugin Starter Template",
+  "type": "project",
+  "license": "GPL-3.0-or-later",
+  "repositories": [
+    {
+      "type": "package",
+      "package": {
+        "name": "moodle/moodle",
+        "type": "moodle-core",
+        "version": "v5.1.1",
+        "source": {
+          "url": "https://github.com/moodle/moodle.git",
+          "type": "git",
+          "reference": "v5.1.1"
+        }
+      }
+    }
+  ],
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3",
+    "oomphinc/composer-installers-extender": "^2.0",
+    "phpunit/phpunit": "^11",
+    "behat/behat": "^3",
+    "moodle/moodle": "*"
+  },
+  "extra": {
+    "plugin-path": "__PLUGIN_PATH__",
+    "installer-types": [
+      "moodle-core"
+    ],
+    "installer-paths": {
+      ".moodle/": [
+        "type:moodle-core"
+      ]
+    }
+  },
+  "scripts": {
+    "post-create-project-cmd": "php bin/init.php",
+    "moodle-docker": "export MOODLE_DOCKER_WWWROOT=$(pwd)/.moodle && export MOODLE_DOCKER_DB=mysql && moodle-docker-compose -f $(pwd)/bin/docker-compose.local.yml",
+    "setup": "bin/setup.sh",
+    "compose-up": "@moodle-docker up -d",
+    "compose-down": "@moodle-docker down",
+    "db-init": "export MOODLE_DOCKER_WWWROOT=$(pwd)/.moodle && export MOODLE_DOCKER_DB=mysql && moodle-docker-compose -f $(pwd)/bin/docker-compose.local.yml exec webserver php admin/cli/install_database.php --agree-license --fullname=\"Docker moodle\" --shortname=\"docker_moodle\" --summary=\"Docker moodle site\" --adminpass=\"test\" --adminemail=\"admin@example.com\"",
+    "test-php-init": "@moodle-docker exec webserver php admin/tool/phpunit/cli/init.php",
+    "test-php-drop": "@moodle-docker exec webserver php admin/tool/phpunit/cli/util.php --drop",
+    "test-behat-init": "@moodle-docker exec webserver php admin/tool/behat/cli/init.php",
+    "test-behat-drop": "@moodle-docker exec webserver php admin/tool/behat/cli/util.php --drop",
+    "test-php": "@moodle-docker exec webserver vendor/bin/phpunit --testsuite __PLUGIN_FRANKENSTYLE___testsuite",
+    "test-behat": "@moodle-docker exec -u www-data webserver php admin/tool/behat/cli/run.php --tags=@__PLUGIN_FRANKENSTYLE__",
+    "fix": "vendor/bin/php-cs-fixer fix",
+    "fix-dry": "vendor/bin/php-cs-fixer fix --dry-run --diff"
+  },
+  "config": {
+    "allow-plugins": {
+      "composer/installers": true,
+      "oomphinc/composer-installers-extender": true
+    }
+  }
+}
